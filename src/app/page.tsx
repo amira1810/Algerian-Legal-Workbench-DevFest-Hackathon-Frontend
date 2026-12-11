@@ -1,12 +1,13 @@
 import NextLink from "next/link";
 import Navbar from "@/components/Navbar";
+import { ChevronRight } from "lucide-react";
 
 const cadres = [
-  { href: "/demander", titre: "Demandez", icone: "/demander.svg",
+  { href: "/demander", titre: "Demandez", icone: "/demander.png",
     texte: "Posez une question en français ou en arabe. Sanad répond en quelques phrases et montre l'article qui le prouve." },
-  { href: "/verifier", titre: "Verifiez", icone: "/verifier.svg",
+  { href: "/verifier", titre: "Verifiez", icone: "/verifier.png",
     texte: "Déposez un contrat. Sanad le compare clause par clause au droit en vigueur et propose une correction." },
-  { href: "/rediger", titre: "Redigez", icone: "/rediger.svg",
+  { href: "/rediger", titre: "Redigez", icone: "/rediger.png",
     texte: "Remplissez quelques champs. Sanad rédige un brouillon dont chaque clause est appuyée par un texte." },
 ];
 
@@ -25,6 +26,8 @@ export default function Home() {
             className="absolute inset-0 bg-contain bg-bottom bg-no-repeat"
             style={{ backgroundImage: "url('/lawyer.png')" }}
           />
+          {/* fondu blanc sous l'avocat */}
+          <div className="absolute top-[94%] left-[9%] h-[13%] w-[89%] rounded-full bg-white blur-[12px]" />
         </div>
 
         {/* Texte + 3 cadres */}
@@ -41,14 +44,13 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col gap-[clamp(10px,3.2vh,33px)]">
-            {cadres.map((c) => (
+                        {cadres.map((c) => (
               <NextLink
                 key={c.href}
                 href={c.href}
-                className="group flex h-[clamp(60px,8.4vh,86px)] items-center gap-[13px] rounded-[27px] border-[1.5px] border-primary bg-white px-[clamp(16px,3vw,48px)] transition-colors hover:bg-primary"
+                className="group flex h-[clamp(60px,8.4vh,86px)] items-center gap-[13px] rounded-[27px] border-[1.5px] border-primary bg-white pl-[clamp(16px,3vw,48px)] pr-3 transition-colors hover:bg-primary"
               >
                 <div className="flex w-[189px] shrink-0 items-center gap-1.5">
-                  {/* l'icône devient blanche au survol */}
                   <div
                     aria-hidden
                     className="size-8 shrink-0 bg-contain bg-center bg-no-repeat group-hover:brightness-0 group-hover:invert"
@@ -59,7 +61,10 @@ export default function Home() {
                 <p className="min-w-0 flex-1 text-[13px] leading-[19px] font-medium tracking-[-0.08px] text-ink opacity-60 group-hover:text-[#f2f2f7] group-hover:opacity-80">
                   {c.texte}
                 </p>
-                <span aria-hidden className="shrink-0 text-3xl font-bold text-navy group-hover:text-white">›</span>
+                {/* flèche collée au bord droit, dans l'arrondi */}
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-200 group-hover:bg-white/20 group-hover:text-white">
+                  <ChevronRight size={22} strokeWidth={2.25} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                </span>
               </NextLink>
             ))}
           </div>
