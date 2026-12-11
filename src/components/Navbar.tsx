@@ -4,26 +4,24 @@ import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Check, Menu, X } from "lucide-react";
+import { useLang, type Langue } from "@/i18n/LangProvider";
 
 const liens = [
-  { href: "/demander", label: "Demander" },
-  { href: "/verifier", label: "Verifier" },
-  { href: "/rediger", label: "Rediger" },
-];
+  { href: "/demander", cle: "demander" },
+  { href: "/verifier", cle: "verifier" },
+  { href: "/rediger", cle: "rediger" },
+] as const;
 
-const modeles = [
-  { id: "gemini", label: "Cloud rapide", detail: "Gemini" },
-  { id: "gemma", label: "Cloud rapide", detail: "Gemma" },
-  { id: "ollama", label: "Exécution locale", detail: "Ollama" },
-];
+const modeleIds = ["gemini", "gemma", "ollama"] as const;
+type ModeleId = (typeof modeleIds)[number];
 
 const vert = "bg-[#2c5f14]";
 const bleu = "text-[#0c2443]";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [langue, setLangue] = useState<"AR" | "FR">("FR");
-  const [modele, setModele] = useState(modeles[0]);
+  const { t, langue, setLangue } = useLang();
+  const [modele, setModele] = useState<ModeleId>("gemini");
   const [ouvert, setOuvert] = useState(false); // menu des modèles (ordinateur)
   const [burger, setBurger] = useState(false); // menu mobile / tablette
   const menuRef = useRef<HTMLDivElement>(null);
@@ -37,17 +35,26 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", fermer);
   }, []);
 
+  const nomModele = (id: ModeleId) => (
+    <>
+      <span className="font-semibold">{t.modeles[id].label}</span>
+      <span className="opacity-60"> · {t.modeles[id].detail}</span>
+    </>
+  );
+
+  // AR / FR : change vraiment la langue de tout le site
   const boutonsLangue = (
-    <div className="flex h-[36px] w-fit items-center gap-1 rounded-full bg-white px-1 shadow-[0_2px_7px_#70788126]">
-      {(["AR", "FR"] as const).map((l) => (
+    <div dir="ltr" className="flex h-[36px] w-fit items-center gap-1 rounded-full bg-white px-1 shadow-[0_2px_7px_#70788126]">
+      {(["ar", "fr"] as Langue[]).map((l) => (
         <button
           key={l}
           onClick={() => setLangue(l)}
+          aria-pressed={langue === l}
           className={`h-[30px] w-[46px] rounded-full text-[13px] font-semibold ${
             langue === l ? `${vert} text-white` : bleu
           }`}
         >
-          {l}
+          {l.toUpperCase()}
         </button>
       ))}
     </div>
@@ -57,7 +64,7 @@ export default function Navbar() {
     <header className="relative z-20 h-[72px] w-full shrink-0 bg-white">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-5 md:px-10 lg:px-16">
         {/* Logo */}
-        <NextLink href="/" aria-label="Accueil Sanad" onClick={() => setBurger(false)}>
+        <NextLink href="/" aria-label={t.nav.accueil} onClick={() => setBurger(false)}>
           <span className="block h-10 w-10 bg-[url('/logo.jpg')] bg-contain bg-center bg-no-repeat" />
         </NextLink>
 
@@ -71,7 +78,7 @@ export default function Navbar() {
                 pathname === lien.href ? `${vert} text-white` : `${bleu} hover:bg-[#2c5f14]/10`
               }`}
             >
-              {lien.label}
+              {t.nav[lien.cle]}
             </NextLink>
           ))}
         </nav>
@@ -81,25 +88,24 @@ export default function Navbar() {
           <div ref={menuRef} className="relative">
             <button
               onClick={() => setOuvert(!ouvert)}
-              className={`flex h-[36px] items-center gap-2 rounded-full bg-white px-5 text-[13px] font-semibold shadow-[0_2px_7px_#70788126] ${bleu}`}
+              className={`flex h-[36px] items-center gap-2 rounded-full bg-white px-5 text-[13px] shadow-[0_2px_7px_#70788126] ${bleu}`}
             >
-              {modele.label} · {modele.detail}
+              <span className="font-semibold">
+                {t.modeles[modele].label} · {t.modeles[modele].detail}
+              </span>
               <ChevronDown size={16} className={`transition-transform ${ouvert ? "rotate-180" : ""}`} />
             </button>
 
             {ouvert && (
-              <div className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl bg-white py-1 shadow-[0_8px_24px_#0b2d5b1f]">
-                {modeles.map((m) => (
+              <div className="absolute end-0 mt-2 w-60 overflow-hidden rounded-2xl bg-white py-1 shadow-[0_8px_24px_#0b2d5b1f]">
+                {modeleIds.map((id) => (
                   <button
-                    key={m.id}
-                    onClick={() => { setModele(m); setOuvert(false); }}
-                    className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-[13px] hover:bg-[#2c5f14]/10 ${bleu}`}
+                    key={id}
+                    onClick={() => { setModele(id); setOuvert(false); }}
+                    className={`flex w-full items-center justify-between px-4 py-2.5 text-start text-[13px] hover:bg-[#2c5f14]/10 ${bleu}`}
                   >
-                    <span>
-                      <span className="font-semibold">{m.label}</span>
-                      <span className="opacity-60"> · {m.detail}</span>
-                    </span>
-                    {modele.id === m.id && <Check size={16} className="text-[#2c5f14]" />}
+                    <span>{nomModele(id)}</span>
+                    {modele === id && <Check size={16} className="text-[#2c5f14]" />}
                   </button>
                 ))}
               </div>
@@ -112,7 +118,7 @@ export default function Navbar() {
         {/* ===== Mobile / tablette : bouton burger ===== */}
         <button
           onClick={() => setBurger(!burger)}
-          aria-label={burger ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-label={burger ? t.nav.fermerMenu : t.nav.ouvrirMenu}
           aria-expanded={burger}
           className={`flex size-10 items-center justify-center rounded-full shadow-[0_2px_7px_#70788126] lg:hidden ${bleu}`}
         >
@@ -133,24 +139,23 @@ export default function Navbar() {
                   pathname === lien.href ? `${vert} text-white` : `${bleu} hover:bg-[#2c5f14]/10`
                 }`}
               >
-                {lien.label}
+                {t.nav[lien.cle]}
               </NextLink>
             ))}
           </nav>
 
-          <p className="mt-4 mb-1 px-4 text-[11px] font-semibold tracking-wide text-[#7a8174] uppercase">Modèle</p>
+          <p className="mt-4 mb-1 px-4 text-[11px] font-semibold tracking-wide text-[#7a8174] uppercase">
+            {t.nav.modele}
+          </p>
           <div className="flex flex-col">
-            {modeles.map((m) => (
+            {modeleIds.map((id) => (
               <button
-                key={m.id}
-                onClick={() => setModele(m)}
-                className={`flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-[14px] hover:bg-[#2c5f14]/10 ${bleu}`}
+                key={id}
+                onClick={() => setModele(id)}
+                className={`flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-start text-[14px] hover:bg-[#2c5f14]/10 ${bleu}`}
               >
-                <span>
-                  <span className="font-semibold">{m.label}</span>
-                  <span className="opacity-60"> · {m.detail}</span>
-                </span>
-                {modele.id === m.id && <Check size={16} className="text-[#2c5f14]" />}
+                <span>{nomModele(id)}</span>
+                {modele === id && <Check size={16} className="text-[#2c5f14]" />}
               </button>
             ))}
           </div>
